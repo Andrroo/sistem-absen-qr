@@ -1,0 +1,7 @@
+Flask>=2.0
+qrcode>=7.3
+pillow>=9.0
+openpyxl>=3.0
+pyngrok>=5.2
+gunicorn>=21.0
+python-dotenv>=1.0

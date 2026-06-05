@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  </head>
+  <body>
+    <div class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Dashboard Admin Absensi</h1>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">Logout</a>
+      </div>
+      
+      <p class="text-muted mb-4">Tanggal: <strong>{{ current_date }}</strong></p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="mb-4">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <form method="get" action="{{ url_for('admin_dashboard') }}" class="d-flex gap-2">
+            <select name="month" class="form-select">
+              <option value="">Semua Bulan</option>
+              {% for month in months %}
+              <option value="{{ month }}" {% if month == selected_month %}selected{% endif %}>
+                {{ month }}
+              </option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {% if selected_month %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Reset</a>
+            {% endif %}
+          </form>
+        </div>
+        <div class="col-md-6 text-end">
+          <a href="{{ url_for('export_csv', month=selected_month) }}" class="btn btn-success">📥 Export CSV</a>
+          <a href="{{ url_for('export_excel', month=selected_month) }}" class="btn btn-info">📥 Export Excel</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">Rekap Absensi
+            {% if selected_month %}
+            - {{ selected_month }}
+            {% endif %}
+          </h2>
+          <p class="text-muted">Total: <strong>{{ attendee_count }} peserta</strong></p>
+
+          {% if attendance %}
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama</th>
+                  <th>ID Absensi</th>
+                  <th>Waktu Absensi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in attendance %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>{{ item.student_name or '-' }}</td>
+                  <td><code>{{ item.student_id }}</code></td>
+                  <td>{{ item.timestamp }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted">Belum ada data absensi.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <hr class="my-4" />
+      <div class="row">
+        <div class="col-md-6">
+          <p class="mb-0">
+            <a href="{{ url_for('attend') }}" class="btn btn-outline-secondary">Halaman Absensi User</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
